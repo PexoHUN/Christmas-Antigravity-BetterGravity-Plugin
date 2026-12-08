@@ -1,0 +1,721 @@
+/*
+ * Christmas Suite - Editable Theme Stylesheet (v3.0.0)
+ * Dynamic --xs-* variables are updated live by index.js from plugin settings.
+ * After editing this file manually, run update-assets.bat and press Ctrl+R in Antigravity.
+ */
+
+:root,
+html,
+body,
+.dark,
+[data-theme="dark"],
+[data-color-scheme="dark"] {
+  /* Core shadcn/ui & BetterGravity tokens */
+  --background: var(--xs-bg, #170f13) !important;
+  --foreground: var(--xs-fg, #f3eaec) !important;
+  --card: var(--xs-card, #21151b) !important;
+  --card-foreground: var(--xs-fg, #f3eaec) !important;
+  --popover: var(--xs-popover, #24171e) !important;
+  --popover-foreground: var(--xs-fg, #f3eaec) !important;
+  --primary: var(--xs-primary, #c93b4f) !important;
+  --primary-foreground: #fff8f9 !important;
+  --secondary: var(--xs-accent, #2c1c24) !important;
+  --secondary-foreground: var(--xs-fg, #f3eaec) !important;
+  --muted: var(--xs-muted, #24171e) !important;
+  --muted-foreground: var(--xs-muted-fg, #b59ea6) !important;
+  --accent: var(--xs-accent, #2e1e26) !important;
+  --accent-foreground: var(--xs-link, #e6c27a) !important;
+  --destructive: #d94b5b !important;
+  --destructive-foreground: #fff8f9 !important;
+  --border: var(--xs-border, rgba(248, 232, 236, 0.11)) !important;
+  --input: var(--xs-card, #1f1419) !important;
+  --ring: var(--xs-link, #e6c27a) !important;
+  --sidebar: var(--xs-sidebar, #120b0e) !important;
+  --sidebar-foreground: var(--xs-fg, #ebe0e3) !important;
+  --sidebar-primary: var(--xs-primary, #c93b4f) !important;
+  --sidebar-primary-foreground: #fff8f9 !important;
+  --sidebar-accent: var(--xs-hover-solid, #3b0d19) !important;
+  --sidebar-accent-foreground: var(--xs-link, #f5e6c8) !important;
+  --sidebar-border: var(--xs-border, rgba(248, 232, 236, 0.10)) !important;
+  --sidebar-ring: var(--xs-link, #e6c27a) !important;
+  --chart-1: var(--xs-primary, #c93b4f) !important;
+  --chart-2: #2e6b50 !important;
+  --chart-3: var(--xs-link, #e6c27a) !important;
+  --chart-4: var(--xs-fg, #f3eaec) !important;
+  --chart-5: #9e3a52 !important;
+  --radius: 0.75rem !important;
+
+  /* Tailwind v4 --color-* aliases */
+  --color-background: var(--xs-bg, #170f13) !important;
+  --color-foreground: var(--xs-fg, #f3eaec) !important;
+  --color-card: var(--xs-card, #21151b) !important;
+  --color-card-foreground: var(--xs-fg, #f3eaec) !important;
+  --color-popover: var(--xs-popover, #24171e) !important;
+  --color-popover-foreground: var(--xs-fg, #f3eaec) !important;
+  --color-primary: var(--xs-primary, #c93b4f) !important;
+  --color-primary-foreground: #fff8f9 !important;
+  --color-secondary: var(--xs-accent, #2c1c24) !important;
+  --color-secondary-foreground: var(--xs-fg, #f3eaec) !important;
+  --color-muted: var(--xs-muted, #24171e) !important;
+  --color-muted-foreground: var(--xs-muted-fg, #b59ea6) !important;
+  --color-accent: var(--xs-accent, #2e1e26) !important;
+  --color-accent-foreground: var(--xs-link, #e6c27a) !important;
+  --color-border: var(--xs-border, rgba(248, 232, 236, 0.11)) !important;
+  --color-input: var(--xs-card, #1f1419) !important;
+  --color-ring: var(--xs-link, #e6c27a) !important;
+  --color-sidebar: var(--xs-sidebar, #120b0e) !important;
+  --color-sidebar-foreground: var(--xs-fg, #ebe0e3) !important;
+  --color-sidebar-primary: var(--xs-primary, #c93b4f) !important;
+  --color-sidebar-accent: var(--xs-hover-solid, #3b0d19) !important;
+  --color-sidebar-border: var(--xs-border, rgba(248, 232, 236, 0.10)) !important;
+
+  /* Generic surface, titlebar & app layout tokens */
+  --surface: var(--xs-bg, #170f13) !important;
+  --surface-0: var(--xs-bg-deep, #120b0e) !important;
+  --surface-1: var(--xs-bg, #170f13) !important;
+  --surface-2: var(--xs-card, #21151b) !important;
+  --surface-3: var(--xs-accent, #2a1b23) !important;
+  --surface-primary: var(--xs-bg, #170f13) !important;
+  --surface-secondary: var(--xs-sidebar, #120b0e) !important;
+  --surface-elevated: var(--xs-card, #21151b) !important;
+  --bg-primary: var(--xs-bg, #170f13) !important;
+  --bg-secondary: var(--xs-sidebar, #120b0e) !important;
+  --bg-tertiary: var(--xs-card, #21151b) !important;
+  --bg-surface: var(--xs-card, #21151b) !important;
+  --bg-sidebar: var(--xs-sidebar, #120b0e) !important;
+  --bg-sidebar-secondary: var(--xs-muted, #1a1015) !important;
+  --titlebar-bg: var(--xs-header, #120b0e) !important;
+  --menubar-bg: var(--xs-header, #120b0e) !important;
+  --panel-bg: var(--xs-sidebar, #140c10) !important;
+  --header-bg: var(--xs-header, #130b0f) !important;
+  --editor-bg: var(--xs-editor-bg, #0e090c) !important;
+  --color-canvas: var(--xs-bg, #170f13) !important;
+
+  /* VS Code / Monaco editor tokens */
+  --vscode-editor-background: var(--xs-editor-bg, #0e090c) !important;
+  --vscode-sideBar-background: var(--xs-sidebar, #120b0e) !important;
+  --vscode-panel-background: var(--xs-bg-deep, #140c10) !important;
+  --vscode-titleBar-activeBackground: var(--xs-header, #120b0e) !important;
+  --vscode-statusBar-background: var(--xs-header, #120b0e) !important;
+  --vscode-tab-activeBackground: var(--xs-card, #24171e) !important;
+  --vscode-tab-inactiveBackground: var(--xs-bg-deep, #140c10) !important;
+  --vscode-input-background: var(--xs-card, #1f1419) !important;
+  --vscode-list-hoverBackground: var(--xs-hover, rgba(201, 59, 79, 0.14)) !important;
+  --vscode-list-activeSelectionBackground: var(--xs-active, rgba(201, 59, 79, 0.22)) !important;
+}
+
+/* Full-app canvas */
+html,
+body,
+#root,
+#app,
+main {
+  background-color: var(--xs-bg, #170f13) !important;
+  color: var(--xs-fg, #f3eaec) !important;
+}
+
+body {
+  background-image:
+    radial-gradient(720px circle at 12% 0%, var(--xs-glow-1, rgba(201, 59, 79, 0.08)), transparent 60%),
+    radial-gradient(640px circle at 88% 0%, var(--xs-glow-2, rgba(46, 107, 80, 0.07)), transparent 60%) !important;
+}
+
+/* Top Electron menu bar & window header */
+header,
+[role="banner"],
+[role="menubar"],
+[role="menubar"] > *,
+[data-tauri-drag-region],
+[style*="app-region"],
+[class*="titlebar" i],
+[class*="title-bar" i],
+[class*="menubar" i],
+[class*="menu-bar" i],
+[class*="topbar" i],
+[class*="window-header" i],
+#root > div > div:first-child:has([role="menubar"]),
+#root > div:first-child > header {
+  background-color: var(--xs-header, #120b0e) !important;
+  color: var(--xs-fg, #ebe0e3) !important;
+  border-bottom-color: var(--xs-border, rgba(248, 232, 236, 0.09)) !important;
+}
+
+/* Sidebar & bottom-left Settings seam (do not override interactive button hover backgrounds) */
+aside,
+nav,
+[data-sidebar="sidebar"],
+[data-sidebar="content"],
+[data-sidebar="header"],
+[data-sidebar="footer"],
+.bg-sidebar,
+aside > div:not([role="button"]):not([class*="hover:bg-"]) {
+  background-color: var(--xs-sidebar, #120b0e) !important;
+  border-color: var(--xs-border, rgba(248, 232, 236, 0.09)) !important;
+}
+
+/* Modals, settings dialogs, and popovers */
+[role="dialog"][class*="inset-0"],
+[role="dialog"][data-xmas-backdrop="1"],
+[data-xmas-backdrop="1"],
+[data-radix-dialog-overlay],
+[class*="backdrop-blur"]:not([role="dialog"]):not([data-testid="agent-input-box"]) {
+  background-color: rgba(10, 3, 6, 0.55) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[role="dialog"] > div[class*="rounded"],
+[role="dialog"] > div[class*="border"],
+[role="alertdialog"] > div[class*="rounded"],
+[role="alertdialog"] > div[class*="border"],
+[data-radix-dialog-content]:not([data-xmas-backdrop="1"]):not([class*="inset-0"]):not([class*="w-screen"]):not([class*="h-screen"]),
+[data-xmas-backdrop="1"] > div {
+  background-color: var(--xs-bg, #1a1015) !important;
+  border: 1px solid var(--xs-border, rgba(248, 232, 236, 0.14)) !important;
+  color: var(--xs-fg, #f3eaec) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 22px var(--xs-glow-1, rgba(201, 59, 79, 0.10)) !important;
+}
+
+[role="menu"],
+[role="listbox"],
+[role="tooltip"],
+[data-radix-popper-content-wrapper] > *,
+.bg-popover {
+  background-color: var(--xs-popover, #23161c) !important;
+  border-color: var(--xs-border, rgba(248, 232, 236, 0.14)) !important;
+  color: var(--xs-fg, #f3eaec) !important;
+}
+
+/* Layered Tailwind semantic & dark-neutral surface overrides (preserve alpha overlays) */
+.bg-background:not([data-radix-dialog-overlay]):not([class*="bg-background/"]) {
+  background-color: var(--xs-bg, #170f13) !important;
+}
+
+.bg-card:not([data-radix-dialog-overlay]):not([class*="bg-card/"]) {
+  background-color: var(--xs-card, #21151b) !important;
+}
+
+.bg-muted:not([class*="bg-muted/"]),
+.bg-secondary:not([class*="bg-secondary/"]) {
+  background-color: var(--xs-muted, #24171e) !important;
+}
+
+.bg-accent:not([class*="bg-accent/"]) {
+  background-color: var(--xs-accent, #2e1e26) !important;
+}
+
+.bg-primary:not([class*="bg-primary/"]) {
+  background-color: var(--xs-primary, #c93b4f) !important;
+}
+
+[class*="bg-zinc-950"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-neutral-950"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-stone-950"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-gray-950"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-slate-950"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#0"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#10"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#11"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#12"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#13"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#14"]:not([data-radix-dialog-overlay]):not([class*="/"]) {
+  background-color: var(--xs-bg-deep, #10090c) !important;
+}
+
+[class*="bg-zinc-900"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-neutral-900"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-stone-900"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-gray-900"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-slate-900"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#15"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#16"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#17"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#18"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#19"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#1a"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#1b"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#1c"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#1d"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#1e"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#1f"]:not([data-radix-dialog-overlay]):not([class*="/"]) {
+  background-color: var(--xs-bg, #181014) !important;
+}
+
+[class*="bg-zinc-800"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-neutral-800"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-stone-800"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-gray-800"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-slate-800"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-[#2"]:not([data-radix-dialog-overlay]):not([class*="/"]) {
+  background-color: var(--xs-card, #23161d) !important;
+}
+
+[class*="bg-zinc-700"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-neutral-700"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-stone-700"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-gray-700"]:not([data-radix-dialog-overlay]):not([class*="/"]),
+[class*="bg-slate-700"]:not([data-radix-dialog-overlay]):not([class*="/"]) {
+  background-color: var(--xs-accent, #2d1d26) !important;
+}
+
+[class*="bg-black"]:not([data-radix-dialog-overlay]):not([class*="/"]) {
+  background-color: var(--xs-bg-deep, #110a0d) !important;
+}
+
+.border-border,
+[class*="border-input"],
+[class*="border-zinc-"],
+[class*="border-neutral-"],
+[class*="border-gray-"],
+[class*="border-slate-"],
+[class*="border-white/"],
+[class*="ring-"] {
+  border-color: var(--xs-border, rgba(248, 232, 236, 0.11)) !important;
+  --tw-ring-color: var(--xs-border, rgba(248, 232, 236, 0.11)) !important;
+}
+
+/* Inputs, switches, tabs, and links */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class*="bg-transparent"]),
+textarea,
+select {
+  background-color: var(--xs-card, #1f1419) !important;
+  border-color: var(--xs-border, rgba(248, 232, 236, 0.15)) !important;
+  color: var(--xs-fg, #f3eaec) !important;
+}
+
+/* Keep embedded search inputs transparent and clipped cleanly inside rounded pills */
+div:has(> svg) > input,
+input[placeholder*="Search" i],
+input[type="search"] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+div:has(> input[placeholder*="Search" i]),
+div:has(> input[type="search"]) {
+  background-color: var(--xs-card, #2e0a13) !important;
+  border: 1px solid var(--xs-border, rgba(255, 255, 255, 0.15)) !important;
+  overflow: hidden !important;
+}
+
+[role="switch"][data-state="checked"],
+[role="switch"][aria-checked="true"] {
+  background-color: var(--xs-primary, #c93b4f) !important;
+}
+
+[role="switch"][data-state="unchecked"],
+[role="switch"][aria-checked="false"] {
+  background-color: var(--xs-accent, #36222b) !important;
+}
+
+[role="tab"][data-state="active"],
+[role="tab"][aria-selected="true"] {
+  background-color: var(--xs-accent, #2c1c24) !important;
+  color: var(--xs-link, #e6c27a) !important;
+  border-color: var(--xs-primary, #c93b4f) !important;
+}
+
+a,
+a[href],
+[class*="text-blue-"],
+[class*="text-sky-"] {
+  color: var(--xs-link, #e6c27a) !important;
+}
+
+a:hover,
+a[href]:hover {
+  color: var(--xs-fg, #f5dfb0) !important;
+  text-decoration-color: var(--xs-link, rgba(230, 194, 122, 0.6)) !important;
+}
+
+/* Agent prompt input box, outer shell border/ring & soft bottom fade */
+[data-testid="agent-input-box"] {
+  background-color: var(--xs-card, #20141a) !important;
+  background-image: none !important;
+  border: 1.5px solid rgba(255, 246, 248, 0.42) !important;
+  border-radius: 24px !important;
+  outline: none !important;
+  --tw-ring-color: rgba(255, 246, 248, 0.30) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.10),
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    0 0 18px var(--xs-glow-1, rgba(224, 49, 70, 0.22)) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+[data-testid="agent-input-box"]:focus-within {
+  border-color: var(--xs-primary, #e03146) !important;
+  --tw-ring-color: var(--xs-primary, #e03146) !important;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 246, 248, 0.32),
+    0 12px 32px rgba(0, 0, 0, 0.48),
+    0 0 24px var(--xs-glow-1, rgba(224, 49, 70, 0.36)),
+    0 0 12px var(--xs-glow-2, rgba(255, 255, 255, 0.16)) !important;
+}
+
+div[class*="rounded"]:has(> [data-testid="agent-input-box"]),
+div[class*="border"]:has(> [data-testid="agent-input-box"]),
+div[class*="ring"]:has(> [data-testid="agent-input-box"]),
+div[class*="rounded"]:has(> div > [data-testid="agent-input-box"]),
+html.xmas-suite-active body [data-xmas-prompt-shell="1"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html.xmas-suite-active body [data-xmas-prompt-shell="1"]::before,
+html.xmas-suite-active body [data-xmas-prompt-shell="1"]::after,
+[data-testid="agent-input-box"]::before,
+[data-testid="agent-input-box"]::after {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-testid="agent-input-box"] > div,
+[data-testid="agent-input-box"] > form {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--xs-fg, #f3eaec) !important;
+}
+
+[data-testid="agent-input-box"] textarea,
+[data-testid="agent-input-box"] [contenteditable="true"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--xs-fg, #f3eaec) !important;
+}
+
+div:not([class*="rounded"]):not([class*="border"]):not([class*="ring"]):has(> [data-testid="agent-input-box"]),
+div:not([class*="rounded"]):not([class*="border"]):not([class*="ring"]):has(> div > [data-testid="agent-input-box"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[class*="pointer-events-none"][class*="bg-linear-to-t"],
+[class*="pointer-events-none"][class*="bg-linear-to-b"],
+[class*="pointer-events-none"][class*="bg-gradient-to-t"],
+[class*="pointer-events-none"][class*="bg-gradient-to-b"] {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+[class*="bg-linear-to-t"],
+[class*="bg-gradient-to-t"],
+[class*="from-background"],
+[class*="via-background"],
+[class*="from-zinc-"],
+[class*="from-neutral-"],
+[class*="from-gray-"],
+[class*="from-black"] {
+  --tw-gradient-from: transparent !important;
+  --tw-gradient-via: transparent !important;
+  --tw-gradient-to: transparent !important;
+}
+
+/* Sidebar conversation & project rows + hover action button overlays (Tailwind v3 + v4) */
+[data-testid="conversation-row-sidebar"] {
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+[data-testid="conversation-row-sidebar"]:hover {
+  background-color: var(--xs-hover-solid, #3b0d19) !important;
+}
+
+[data-testid="conversation-row-sidebar"][aria-selected="true"],
+[data-testid="conversation-row-sidebar"][data-active="true"] {
+  background-color: var(--xs-active-solid, #4d1121) !important;
+  border-color: var(--xs-border, rgba(230, 194, 122, 0.30)) !important;
+  box-shadow: inset 2px 0 0 var(--xs-primary, #c93b4f) !important;
+}
+
+[data-testid="conversation-row-sidebar"] [class*="bg-linear-"],
+[data-testid="conversation-row-sidebar"] [class*="bg-gradient-"],
+[data-testid="conversation-row-sidebar"] [class*="from-"],
+div:has(> [data-testid="conversation-row-sidebar"]) [class*="bg-linear-"],
+div:has(> [data-testid="conversation-row-sidebar"]) [class*="bg-gradient-"],
+aside [class*="bg-linear-"],
+aside [class*="bg-gradient-to-l"],
+aside [class*="bg-gradient-to-r"],
+nav [class*="bg-linear-"],
+nav [class*="bg-gradient-to-l"],
+nav [class*="bg-gradient-to-r"] {
+  --tw-gradient-from: var(--xs-hover-solid, #3b0d19) !important;
+  --tw-gradient-via: var(--xs-hover-solid, #3b0d19) !important;
+  --tw-gradient-to: transparent !important;
+  background-color: transparent !important;
+}
+
+[data-testid="conversation-row-sidebar"] div:has(button),
+[data-testid="conversation-row-sidebar"] span:has(button) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[data-testid="conversation-row-sidebar"]:hover [class*="absolute"]:has(button),
+[data-testid="conversation-row-sidebar"]:hover [class*="right-0"]:has(button),
+[data-testid="conversation-row-sidebar"]:hover > div:last-child:has(button),
+aside [class*="group"]:hover div:has(button),
+aside a:hover div:has(button),
+html.xmas-suite-active body [data-xmas-sidebar-row="1"]:hover [data-xmas-row-actions="1"],
+html.xmas-suite-active body [data-xmas-row-actions="1"] {
+  background: linear-gradient(to left, var(--xs-hover-solid, #3b0d19) 72%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+html.xmas-suite-active body [data-xmas-sidebar-row="1"]:hover [data-xmas-row-fade="1"],
+html.xmas-suite-active body [data-xmas-row-fade="1"] {
+  background: linear-gradient(to left, var(--xs-hover-solid, #3b0d19) 0%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+[data-testid="conversation-row-sidebar"][aria-selected="true"] [class*="absolute"]:has(button),
+[data-testid="conversation-row-sidebar"][data-active="true"] [class*="absolute"]:has(button),
+[data-testid="conversation-row-sidebar"][aria-selected="true"] [class*="right-0"]:has(button),
+[data-testid="conversation-row-sidebar"][data-active="true"] [class*="right-0"]:has(button),
+[data-testid="conversation-row-sidebar"][aria-selected="true"] > div:last-child:has(button),
+[data-testid="conversation-row-sidebar"][data-active="true"] > div:last-child:has(button),
+html.xmas-suite-active body [data-xmas-sidebar-row="active"] [data-xmas-row-actions="active"],
+html.xmas-suite-active body [data-xmas-row-actions="active"] {
+  background: linear-gradient(to left, var(--xs-active-solid, #4d1121) 72%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+html.xmas-suite-active body [data-xmas-sidebar-row="active"] [data-xmas-row-fade="active"],
+html.xmas-suite-active body [data-xmas-row-fade="active"] {
+  background: linear-gradient(to left, var(--xs-active-solid, #4d1121) 0%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+html.xmas-suite-active body [data-xmas-sidebar-row="1"]:hover {
+  background-color: var(--xs-hover-solid, #3b0d19) !important;
+  border-radius: 10px !important;
+}
+
+html.xmas-suite-active body [data-xmas-sidebar-row="active"] {
+  background-color: var(--xs-active-solid, #4d1121) !important;
+  border-radius: 10px !important;
+}
+
+html.xmas-suite-active body [data-xmas-sidebar-row="1"]:hover [data-xmas-row-actions-solid="1"],
+html.xmas-suite-active body [data-xmas-row-actions-solid="1"] {
+  background-color: var(--xs-hover-solid, #3b0d19) !important;
+  background-image: none !important;
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
+html.xmas-suite-active body [data-xmas-sidebar-row="active"] [data-xmas-row-actions-solid="active"],
+html.xmas-suite-active body [data-xmas-row-actions-solid="active"] {
+  background-color: var(--xs-active-solid, #4d1121) !important;
+  background-image: none !important;
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
+html.xmas-suite-active body [data-xmas-row-pseudo="1"]::before,
+html.xmas-suite-active body [data-xmas-row-pseudo="1"]::after {
+  background: linear-gradient(to left, var(--xs-hover-solid, #3b0d19) 0%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+html.xmas-suite-active body [data-xmas-row-pseudo="active"]::before,
+html.xmas-suite-active body [data-xmas-row-pseudo="active"]::after {
+  background: linear-gradient(to left, var(--xs-active-solid, #4d1121) 0%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+[data-testid="conversation-row-sidebar"] button,
+[data-testid="conversation-row-sidebar"] [role="button"],
+html.xmas-suite-active body [data-xmas-sidebar-row] button,
+html.xmas-suite-active body [data-xmas-sidebar-row] [role="button"],
+html.xmas-suite-active body [data-xmas-row-actions] button,
+html.xmas-suite-active body [data-xmas-row-actions] [role="button"],
+html.xmas-suite-active body [data-xmas-row-actions-solid] button,
+html.xmas-suite-active body [data-xmas-row-actions-solid] [role="button"],
+aside [class*="group"] button {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[data-testid="conversation-row-sidebar"] button:hover,
+html.xmas-suite-active body [data-xmas-sidebar-row] button:hover,
+html.xmas-suite-active body [data-xmas-sidebar-row] [role="button"]:hover,
+html.xmas-suite-active body [data-xmas-row-actions] button:hover,
+html.xmas-suite-active body [data-xmas-row-actions-solid] button:hover,
+aside [class*="group"] button:hover {
+  background-color: var(--xs-accent, #47101e) !important;
+}
+
+html.xmas-suite-active body [data-xmas-settings-btn="1"],
+html.xmas-suite-active body [data-xmas-settings-btn="1"] > div,
+html.xmas-suite-active body [data-xmas-settings-btn="1"] > span {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+html.xmas-suite-active body [data-xmas-settings-btn="1"]:hover {
+  background-color: var(--xs-hover-solid, #3b0d19) !important;
+  border-radius: 10px !important;
+}
+
+html.xmas-suite-active body [data-xmas-no-grad-pseudo="1"]::before,
+html.xmas-suite-active body [data-xmas-no-grad-pseudo="1"]::after {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* Chat canvas pieces cleared by runtime guard so no darker patch / shifted gradient appears */
+html.xmas-suite-active body [data-xmas-chat-bottom="1"],
+html.xmas-suite-active body [data-xmas-no-grad="1"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Inline code, code blocks, Monaco editor, and terminal */
+code {
+  background-color: var(--xs-code-bg, #271920) !important;
+  color: var(--xs-code-fg, #f0d9df) !important;
+  border: 1px solid var(--xs-border, rgba(248, 232, 236, 0.12)) !important;
+  border-radius: 6px !important;
+}
+
+pre,
+.monaco-editor,
+.monaco-editor-background,
+.monaco-editor .margin,
+.xterm-viewport,
+.xterm-screen {
+  background-color: var(--xs-editor-bg, #0e090c) !important;
+  border-color: var(--xs-border, rgba(248, 232, 236, 0.11)) !important;
+}
+
+pre {
+  border: 1px solid var(--xs-border, rgba(248, 232, 236, 0.12)) !important;
+  border-radius: 10px !important;
+}
+
+pre code {
+  background-color: transparent !important;
+  border: none !important;
+  color: inherit !important;
+}
+
+/* Selection */
+::selection {
+  background: var(--xs-selection, rgba(201, 59, 79, 0.36)) !important;
+  color: #fff8f9 !important;
+}
+
+/* Slim scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--xs-sidebar, #120b0e);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--xs-scroll-thumb, #4a2d3a);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--xs-primary, #c93b4f);
+}
+
+/* Custom injected JS range sliders in BetterGravity Plugin Settings */
+.xmas-slider-row-ctrl {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  justify-content: flex-end !important;
+}
+
+.xmas-range-slider {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 135px !important;
+  height: 5px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.16);
+  border: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+}
+
+.xmas-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 15px !important;
+  height: 15px !important;
+  border-radius: 9999px !important;
+  background: var(--xs-primary, #e03146) !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45) !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease !important;
+}
+
+.xmas-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15) !important;
+}
+
+.xmas-slider-num {
+  width: 58px !important;
+  min-width: 58px !important;
+  text-align: center !important;
+  padding: 3px 6px !important;
+  border-radius: 8px !important;
+}
+
+/* Reset-to-Defaults row inside Christmas Suite Plugin Settings */
+.xmas-reset-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  border-top: 1px solid var(--xs-border, rgba(255, 255, 255, 0.14)) !important;
+}
+
+.xmas-reset-btn {
+  background-color: var(--xs-accent, #47101e) !important;
+  color: var(--xs-fg, #fff7f8) !important;
+  border: 1px solid var(--xs-border, rgba(255, 255, 255, 0.18)) !important;
+  border-radius: 8px !important;
+  padding: 6px 14px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.xmas-reset-btn:hover {
+  background-color: var(--xs-primary, #e03146) !important;
+  border-color: var(--xs-primary, #e03146) !important;
+  color: #ffffff !important;
+}
+
+/* Suppress standalone CSS theme overlays when Christmas Suite plugin is active */
+html.xmas-suite-active::after,
+html.xmas-suite-active::before,
+html.xmas-suite-active body::after {
+  display: none !important;
+}
