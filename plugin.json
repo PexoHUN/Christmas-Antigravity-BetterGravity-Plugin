@@ -1,7 +1,7 @@
 {
   "id": "xmas-wind-snow",
   "name": "Christmas Suite (Theme + Snow)",
-  "version": "3.6.1",
+  "version": "3.7.0",
   "author": "Antigravity",
   "description": "All-in-one Christmas theme, mouse-wind snowfall, chat-only green pine garland, and configurable corner character (Marin) with swappable local assets.",
   "main": "index.js",

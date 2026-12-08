@@ -18,7 +18,7 @@
 
   var DEFAULTS = {
     themeEnabled: true,
-    themePreset: "crimson-snow",
+    themePreset: "rudolph-blaze",
     accentColor: "",
     bgTintStrength: 1,
     fixGrayBleed: true,
@@ -28,6 +28,11 @@
     windSensitivity: 1,
     snowOpacity: 0.3,
     flakeSize: 1,
+    snowAccumulation: true,
+    snowDriftHeight: 80,
+    snowDriftOpacity: 0.35,
+    snowAccumulationSpeed: 1.3,
+    snowCharsToClear: 125,
 
     garlandEnabled: true,
     garlandSource: "garland.png",
@@ -105,6 +110,11 @@
       windSensitivity: { type: numType, label: "Mouse Wind Sensitivity", default: DEFAULTS.windSensitivity, min: 0, max: 1.5, step: 0.05 },
       snowOpacity: { type: numType, label: "Snow Opacity", default: DEFAULTS.snowOpacity, min: 0.05, max: 1.0, step: 0.05 },
       flakeSize: { type: numType, label: "Snowflake Size", default: DEFAULTS.flakeSize, min: 0.5, max: 2.0, step: 0.05 },
+      snowAccumulation: { type: "boolean", label: "Accumulate Snow Drifts at Bottom of Chat", default: DEFAULTS.snowAccumulation },
+      snowDriftHeight: { type: numType, label: "Max Snow Drift Height (px, 20–120)", default: DEFAULTS.snowDriftHeight, min: 20, max: 120, step: 4 },
+      snowDriftOpacity: { type: numType, label: "Snow Drift Opacity (0.05–1.0)", default: DEFAULTS.snowDriftOpacity, min: 0.05, max: 1.0, step: 0.05 },
+      snowAccumulationSpeed: { type: numType, label: "Snow Accumulation Speed", default: DEFAULTS.snowAccumulationSpeed, min: 0.2, max: 3.0, step: 0.1 },
+      snowCharsToClear: { type: numType, label: "Characters to Clear Snow (approx. 10–15 words)", default: DEFAULTS.snowCharsToClear, min: 30, max: 180, step: 5 },
 
       garlandEnabled: { type: "boolean", label: "Green Pine Garland at Top of Chat", default: DEFAULTS.garlandEnabled },
       garlandSource: { type: "string", label: "Garland Image File or URL (default: garland.png)", placeholder: "garland.png", default: DEFAULTS.garlandSource },
@@ -193,6 +203,11 @@
       windSensitivity: readNum("windSensitivity", 0, 1.5),
       snowOpacity: readNum("snowOpacity", 0.05, 1.0),
       flakeSize: readNum("flakeSize", 0.5, 2.0),
+      snowAccumulation: readBool("snowAccumulation"),
+      snowDriftHeight: Math.round(readNum("snowDriftHeight", 20, 120)),
+      snowDriftOpacity: readNum("snowDriftOpacity", 0.05, 1.0),
+      snowAccumulationSpeed: readNum("snowAccumulationSpeed", 0.2, 3.0),
+      snowCharsToClear: Math.round(readNum("snowCharsToClear", 30, 180)),
 
       garlandEnabled: readBool("garlandEnabled"),
       garlandSource: readStr("garlandSource") || DEFAULTS.garlandSource,
@@ -1002,7 +1017,7 @@
   canvas.style.width = "100vw";
   canvas.style.height = "100vh";
   canvas.style.pointerEvents = "none";
-  canvas.style.zIndex = "99997";
+  canvas.style.zIndex = "26";
 
   (document.body || document.documentElement).appendChild(canvas);
 
@@ -1074,6 +1089,422 @@
     targetWindY = clamp(targetWindY + dy * 0.004 * sens, -0.35 * sens, 0.55 * sens);
   };
 
+  // --- Organic Multi-Layer Random Snow Mounds & Typing-to-Melt Engine ---
+  var DRIFT_BINS = 96;
+  var driftBins = new Array(DRIFT_BINS);
+  var driftTmp = new Array(DRIFT_BINS);
+  var moundProfile = new Array(DRIFT_BINS);
+  var backProfile = new Array(DRIFT_BINS);
+  var frontProfile = new Array(DRIFT_BINS);
+  var binGrowBias = new Array(DRIFT_BINS);
+
+  var buildRandomMoundLayer = function (minCount, maxCount, minW, maxW, minH, maxH, baseFloor) {
+    var arr = new Array(DRIFT_BINS);
+    var count = minCount + Math.floor(Math.random() * (maxCount - minCount + 1));
+    var hills = [];
+    for (var h = 0; h < count; h++) {
+      // Truly random X positions across the chat width for natural, unpredictable snowbanks
+      var cx = 0.06 + Math.random() * 0.88;
+      var w = minW + Math.random() * (maxW - minW);
+      // Mix of big dramatic drifts and smaller snow bumps
+      var isBig = Math.random() < 0.42;
+      var amp = isBig
+        ? (minH + (maxH - minH) * (0.65 + Math.random() * 0.35))
+        : (minH + (maxH - minH) * (Math.random() * 0.65));
+      var skew = 0.62 + Math.random() * 0.76;
+      hills.push({ c: cx, w: w, h: amp, skew: skew });
+    }
+    for (var i = 0; i < DRIFT_BINS; i++) {
+      var u = i / (DRIFT_BINS - 1);
+      var edgeTaper = Math.sin(Math.min(1, u / 0.05) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - u) / 0.05) * Math.PI * 0.5);
+      var best = baseFloor;
+      var accum = baseFloor;
+      for (var k = 0; k < hills.length; k++) {
+        var hill = hills[k];
+        var diff = u - hill.c;
+        var effW = diff < 0 ? hill.w * hill.skew : hill.w * (2 - hill.skew);
+        var d = diff / Math.max(0.015, effW);
+        var val = hill.h * Math.exp(-0.5 * d * d);
+        if (val > best) best = val;
+        accum += val * 0.25;
+      }
+      var combined = best * 0.85 + Math.min(1.05, accum) * 0.15;
+      arr[i] = clamp(combined, 0, 1.2) * edgeTaper;
+    }
+    return arr;
+  };
+
+  var regenerateMounds = function () {
+    backProfile = buildRandomMoundLayer(4, 8, 0.045, 0.095, 0.45, 1.10, 0.02);
+    moundProfile = buildRandomMoundLayer(5, 9, 0.035, 0.082, 0.40, 1.18, 0.01);
+    frontProfile = buildRandomMoundLayer(4, 7, 0.025, 0.065, 0.28, 0.84, 0.0);
+    // Randomize growth speed per region using 3 random hot-spots so mounds build unevenly
+    var spots = [0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.7];
+    for (var i = 0; i < DRIFT_BINS; i++) {
+      var u = i / (DRIFT_BINS - 1);
+      var boost = 0.55 + Math.random() * 0.35;
+      for (var s = 0; s < spots.length; s++) {
+        var dd = (u - spots[s]) / 0.14;
+        boost += 0.55 * Math.exp(-0.5 * dd * dd);
+      }
+      binGrowBias[i] = boost;
+    }
+  };
+
+  for (var initI = 0; initI < DRIFT_BINS; initI++) {
+    driftBins[initI] = 0;
+    driftTmp[initI] = 0;
+  }
+  regenerateMounds();
+
+  var chatBounds = null;
+  var inputBoxBounds = null;
+  var lastTypeAt = 0;
+  var pendingMelt = 0;
+  var lastTickTime = Date.now();
+  var puffParticles = [];
+  var moundsWereCleared = false;
+  var boundsFrameCounter = 0;
+
+  var updateChatBounds = function () {
+    var container = findConversationContainer();
+    if (!container || !container.getBoundingClientRect) {
+      chatBounds = null;
+      inputBoxBounds = null;
+      return;
+    }
+    var r = container.getBoundingClientRect();
+    if (r.width < 200 || r.height < 160) {
+      chatBounds = null;
+      inputBoxBounds = null;
+      return;
+    }
+    chatBounds = {
+      left: Math.max(0, r.left),
+      right: Math.min(width, r.right),
+      bottom: Math.min(height, r.bottom),
+      width: Math.max(1, Math.min(width, r.right) - Math.max(0, r.left))
+    };
+
+    var inputBox = document.querySelector('[data-testid="agent-input-box"]');
+    if (inputBox && inputBox.getBoundingClientRect) {
+      var ir = inputBox.getBoundingClientRect();
+      if (ir.width > 80 && ir.height > 24) {
+        inputBoxBounds = {
+          left: ir.left,
+          top: ir.top,
+          width: ir.width,
+          height: ir.height,
+          radius: 24
+        };
+      } else {
+        inputBoxBounds = null;
+      }
+    } else {
+      inputBoxBounds = null;
+    }
+  };
+
+  var addRoundedRectSubpath = function (ctx2d, x, y, w, h, r) {
+    var rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx2d.moveTo(x + rad, y);
+    ctx2d.lineTo(x + w - rad, y);
+    ctx2d.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx2d.lineTo(x + w, y + h - rad);
+    ctx2d.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx2d.lineTo(x + rad, y + h);
+    ctx2d.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx2d.lineTo(x, y + rad);
+    ctx2d.quadraticCurveTo(x, y, x + rad, y);
+    ctx2d.closePath();
+  };
+
+  var getDriftMaxLevel = function () {
+    var mx = 0;
+    for (var i = 0; i < DRIFT_BINS; i++) {
+      if (driftBins[i] > mx) mx = driftBins[i];
+    }
+    return mx;
+  };
+
+  var spawnMeltPuffs = function (cfg, countOverride) {
+    if (!chatBounds) return;
+    var maxLvl = getDriftMaxLevel();
+    if (maxLvl < 0.008) return;
+    var count = countOverride || (4 + Math.floor(Math.random() * 4));
+    for (var p = 0; p < count; p++) {
+      if (puffParticles.length >= 140) break;
+      // Pick truly random spots across the entire chat width (left to right)
+      var u = 0.01 + Math.random() * 0.98;
+      var binIdx = clamp(Math.round(u * (DRIFT_BINS - 1)), 0, DRIFT_BINS - 1);
+      var lvl = driftBins[binIdx] * Math.max(moundProfile[binIdx], backProfile[binIdx] * 0.85, 0.08);
+      var px = chatBounds.left + u * chatBounds.width;
+      var py = chatBounds.bottom - lvl * cfg.snowDriftHeight - (Math.random() * 6);
+      // If a particle would start hidden inside the masked input box, launch it cleanly from just behind the top edge
+      if (
+        inputBoxBounds &&
+        px > inputBoxBounds.left + 8 &&
+        px < inputBoxBounds.left + inputBoxBounds.width - 8 &&
+        py > inputBoxBounds.top
+      ) {
+        py = inputBoxBounds.top - (Math.random() * 4);
+      }
+      puffParticles.push({
+        x: px,
+        y: py,
+        vx: (Math.random() - 0.5) * 2.8 + windX * 0.5,
+        vy: -(1.0 + Math.random() * 2.0),
+        r: 1.8 + Math.random() * 3.0,
+        life: 1.0,
+        decay: 0.020 + Math.random() * 0.016
+      });
+    }
+  };
+
+  var isEditableTarget = function (el) {
+    if (!el) return false;
+    var tag = el.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT") return true;
+    if (el.isContentEditable) return true;
+    if (el.getAttribute && el.getAttribute("role") === "textbox") return true;
+    if (el.closest && el.closest('[data-testid="agent-input-box"], [contenteditable="true"]')) return true;
+    return false;
+  };
+
+  var onTypingMelt = function (e) {
+    if (stopped || !e) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!e.key || e.key.length !== 1) return;
+    if (!isEditableTarget(e.target) && !isEditableTarget(document.activeElement)) return;
+    var cfg = getCfg();
+    if (!cfg.snowEnabled || !cfg.snowAccumulation) return;
+
+    lastTypeAt = Date.now();
+    var stepMelt = 1 / Math.max(10, cfg.snowCharsToClear);
+    pendingMelt = Math.min(1.5, pendingMelt + stepMelt);
+    updateChatBounds();
+    spawnMeltPuffs(cfg);
+  };
+
+  var drawDriftLayer = function (ctx2d, bounds, maxH, scaleY, bins, profile, topColor, bottomColor, rimAlpha, shadowBlur) {
+    var left = bounds.left;
+    var bottom = bounds.bottom;
+    var w = bounds.width;
+    var stepX = w / (DRIFT_BINS - 1);
+
+    ctx2d.beginPath();
+    ctx2d.moveTo(left, bottom + 2);
+
+    var ptsX = new Array(DRIFT_BINS);
+    var ptsY = new Array(DRIFT_BINS);
+    for (var i = 0; i < DRIFT_BINS; i++) {
+      var hVal = bins[i] * profile[i] * maxH * scaleY;
+      ptsX[i] = left + i * stepX;
+      ptsY[i] = bottom - hVal;
+    }
+
+    ctx2d.lineTo(ptsX[0], ptsY[0]);
+    for (var j = 0; j < DRIFT_BINS - 1; j++) {
+      var midX = (ptsX[j] + ptsX[j + 1]) * 0.5;
+      var midY = (ptsY[j] + ptsY[j + 1]) * 0.5;
+      ctx2d.quadraticCurveTo(ptsX[j], ptsY[j], midX, midY);
+    }
+    ctx2d.lineTo(ptsX[DRIFT_BINS - 1], ptsY[DRIFT_BINS - 1]);
+    ctx2d.lineTo(left + w, bottom + 2);
+    ctx2d.closePath();
+
+    var grad = ctx2d.createLinearGradient(0, bottom - maxH * scaleY * 1.15, 0, bottom);
+    grad.addColorStop(0, topColor);
+    grad.addColorStop(1, bottomColor);
+    if (shadowBlur > 0) {
+      ctx2d.save();
+      ctx2d.shadowColor = "rgba(15, 22, 40, 0.28)";
+      ctx2d.shadowBlur = shadowBlur;
+      ctx2d.shadowOffsetY = -2;
+      ctx2d.fillStyle = grad;
+      ctx2d.fill();
+      ctx2d.restore();
+    } else {
+      ctx2d.fillStyle = grad;
+      ctx2d.fill();
+    }
+
+    if (rimAlpha > 0) {
+      ctx2d.beginPath();
+      ctx2d.moveTo(ptsX[0], ptsY[0]);
+      for (var k = 0; k < DRIFT_BINS - 1; k++) {
+        var rMidX = (ptsX[k] + ptsX[k + 1]) * 0.5;
+        var rMidY = (ptsY[k] + ptsY[k + 1]) * 0.5;
+        ctx2d.quadraticCurveTo(ptsX[k], ptsY[k], rMidX, rMidY);
+      }
+      ctx2d.lineTo(ptsX[DRIFT_BINS - 1], ptsY[DRIFT_BINS - 1]);
+      ctx2d.strokeStyle = "rgba(255, 255, 255, " + rimAlpha.toFixed(3) + ")";
+      ctx2d.lineWidth = 1.6;
+      ctx2d.stroke();
+    }
+  };
+
+  var updateAndDrawSnowDrifts = function (cfg, dtSec) {
+    if (!ctx || !cfg.snowEnabled || !cfg.snowAccumulation || !chatBounds) return;
+    var now = Date.now();
+
+    boundsFrameCounter++;
+    if (boundsFrameCounter % 12 === 0) {
+      updateChatBounds();
+      if (!chatBounds) return;
+    }
+
+    // Smoothly drain typing melt queue
+    if (pendingMelt > 0.0001) {
+      var drain = Math.min(pendingMelt, Math.max(0.0018, pendingMelt * 0.22));
+      pendingMelt -= drain;
+      for (var m = 0; m < DRIFT_BINS; m++) {
+        var drop = drain * (0.65 + 0.55 * driftBins[m]);
+        driftBins[m] = Math.max(0, driftBins[m] - drop);
+      }
+      if (pendingMelt > 0.002 && Math.random() < 0.25) {
+        spawnMeltPuffs(cfg, 1);
+      }
+      if (!moundsWereCleared && getDriftMaxLevel() <= 0.015) {
+        // Snow has been cleared down to invisible: wipe cleanly and roll brand-new random mounds
+        for (var z = 0; z < DRIFT_BINS; z++) {
+          driftBins[z] = 0;
+          driftTmp[z] = 0;
+        }
+        pendingMelt = 0;
+        moundsWereCleared = true;
+        regenerateMounds();
+      }
+    } else {
+      pendingMelt = 0;
+    }
+
+    // Resume slow natural accumulation 3s after user stops typing
+    if (now - lastTypeAt >= 3000) {
+      if (moundsWereCleared && getDriftMaxLevel() > 0.03) {
+        moundsWereCleared = false;
+      }
+      var growRate = (dtSec / 78) * cfg.snowAccumulationSpeed * (0.55 + cfg.snowIntensity * 0.45);
+      for (var g = 0; g < DRIFT_BINS; g++) {
+        if (driftBins[g] < 1.0) {
+          driftBins[g] = Math.min(1.0, driftBins[g] + growRate * binGrowBias[g]);
+        }
+      }
+    }
+
+    // Very light smoothing so distinct hills & valleys stay sculpted
+    for (var s = 0; s < DRIFT_BINS; s++) {
+      var prev = s > 0 ? driftBins[s - 1] : driftBins[s];
+      var next = s < DRIFT_BINS - 1 ? driftBins[s + 1] : driftBins[s];
+      driftTmp[s] = driftBins[s] * 0.96 + (prev + next) * 0.02;
+    }
+    for (var c = 0; c < DRIFT_BINS; c++) {
+      driftBins[c] = driftTmp[c];
+    }
+
+    var maxLvl = getDriftMaxLevel();
+    if (maxLvl >= 0.004) {
+      // Smoothstep fade-in/fade-out as drifts emerge from 0 or melt away, preventing any sudden white line pop-in
+      var tFade = clamp((maxLvl - 0.004) / 0.15, 0, 1);
+      var fadeEase = tFade * tFade * (3 - 2 * tFade);
+      var alphaBase = clamp(cfg.snowDriftOpacity, 0.05, 1.0) * fadeEase;
+      if (alphaBase > 0.004) {
+        ctx.save();
+        // Clip to chat column AND punch out the rounded chat input box (evenodd) so mounds stay BEHIND the input box
+        ctx.beginPath();
+        ctx.rect(chatBounds.left, 0, chatBounds.width, chatBounds.bottom + 2);
+        if (inputBoxBounds) {
+          addRoundedRectSubpath(
+            ctx,
+            inputBoxBounds.left - 1,
+            inputBoxBounds.top - 1,
+            inputBoxBounds.width + 2,
+            inputBoxBounds.height + 2,
+            inputBoxBounds.radius
+          );
+        }
+        ctx.clip("evenodd");
+
+        // 1. Distant back snow hills (cool icy tint peeking out behind valleys)
+        drawDriftLayer(
+          ctx,
+          chatBounds,
+          cfg.snowDriftHeight,
+          1.18,
+          driftBins,
+          backProfile,
+          "rgba(218, 232, 250, " + (alphaBase * 0.48).toFixed(3) + ")",
+          "rgba(186, 206, 232, " + (alphaBase * 0.64).toFixed(3) + ")",
+          alphaBase * fadeEase * 0.16,
+          0
+        );
+
+        // 2. Main sculpted snow mounds
+        drawDriftLayer(
+          ctx,
+          chatBounds,
+          cfg.snowDriftHeight,
+          1.05,
+          driftBins,
+          moundProfile,
+          "rgba(252, 254, 255, " + (alphaBase * 0.90).toFixed(3) + ")",
+          "rgba(216, 230, 246, " + (alphaBase * 0.96).toFixed(3) + ")",
+          alphaBase * fadeEase * 0.50,
+          8 * fadeEase
+        );
+
+        // 3. Foreground smaller snow lumps for layered 3D depth
+        drawDriftLayer(
+          ctx,
+          chatBounds,
+          cfg.snowDriftHeight,
+          0.72,
+          driftBins,
+          frontProfile,
+          "rgba(255, 255, 255, " + (alphaBase * 0.96).toFixed(3) + ")",
+          "rgba(232, 240, 252, " + (alphaBase * 1.00).toFixed(3) + ")",
+          alphaBase * fadeEase * 0.60,
+          6 * fadeEase
+        );
+
+        ctx.restore();
+      }
+    }
+
+    // Render typing melt snow-puff particles (clipped behind the chat input box)
+    if (puffParticles.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(chatBounds.left, 0, chatBounds.width, chatBounds.bottom + 2);
+      if (inputBoxBounds) {
+        addRoundedRectSubpath(
+          ctx,
+          inputBoxBounds.left - 1,
+          inputBoxBounds.top - 1,
+          inputBoxBounds.width + 2,
+          inputBoxBounds.height + 2,
+          inputBoxBounds.radius
+        );
+      }
+      ctx.clip("evenodd");
+      for (var pi = puffParticles.length - 1; pi >= 0; pi--) {
+        var pt = puffParticles[pi];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.025;
+        pt.vx *= 0.98;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) {
+          puffParticles.splice(pi, 1);
+          continue;
+        }
+        ctx.globalAlpha = clamp(pt.life * 0.85, 0, 0.85);
+        ctx.drawImage(snowSprite, pt.x - pt.r, pt.y - pt.r, pt.r * 2, pt.r * 2);
+      }
+      ctx.restore();
+    }
+  };
+
   var reducedMotionQuery = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : null;
@@ -1103,6 +1534,10 @@
       return;
     }
 
+    var nowMs = Date.now();
+    var dtSec = clamp((nowMs - lastTickTime) / 1000, 0.005, 0.12);
+    lastTickTime = nowMs;
+
     var cfg = getCfg();
     var targetFlakeCount = Math.round(14 + cfg.snowIntensity * 75);
     var speedScale = 0.45 + cfg.snowIntensity * 0.55;
@@ -1119,6 +1554,8 @@
         windX += (targetWindX - windX) * 0.06;
         windY += (targetWindY - windY) * 0.06;
 
+        var canDeposit = cfg.snowAccumulation && chatBounds && (nowMs - lastTypeAt >= 3000);
+
         ctx.save();
         for (var i = 0; i < flakes.length; i++) {
           var f = flakes[i];
@@ -1129,6 +1566,20 @@
           if (f.x < -16) f.x = width + 16;
           else if (f.x > width + 16) f.x = -16;
 
+          if (canDeposit && f.x >= chatBounds.left && f.x <= chatBounds.right) {
+            var bIdx = Math.floor(((f.x - chatBounds.left) / chatBounds.width) * (DRIFT_BINS - 1));
+            bIdx = clamp(bIdx, 0, DRIFT_BINS - 1);
+            var surfaceY = chatBounds.bottom - driftBins[bIdx] * moundProfile[bIdx] * cfg.snowDriftHeight;
+            if (f.y >= surfaceY) {
+              var dep = 0.0065 * cfg.snowAccumulationSpeed;
+              driftBins[bIdx] = Math.min(1.0, driftBins[bIdx] + dep);
+              if (bIdx > 0) driftBins[bIdx - 1] = Math.min(1.0, driftBins[bIdx - 1] + dep * 0.5);
+              if (bIdx < DRIFT_BINS - 1) driftBins[bIdx + 1] = Math.min(1.0, driftBins[bIdx + 1] + dep * 0.5);
+              f.y = -12;
+              f.x = Math.random() * width;
+            }
+          }
+
           if (f.y < -16) f.y = height + 16;
           else if (f.y > height + 16) f.y = -16;
 
@@ -1138,6 +1589,8 @@
           ctx.drawImage(snowSprite, f.x - r, f.y - r, r * 2, r * 2);
         }
         ctx.restore();
+
+        updateAndDrawSnowDrifts(cfg, dtSec);
       }
     }
 
@@ -1163,6 +1616,10 @@
     { key: "windSensitivity", label: "Mouse Wind Sensitivity", min: 0, max: 1.5, step: 0.05 },
     { key: "snowOpacity", label: "Snow Opacity", min: 0.05, max: 1.0, step: 0.05 },
     { key: "flakeSize", label: "Snowflake Size", min: 0.5, max: 2.0, step: 0.05 },
+    { key: "snowDriftHeight", label: "Max Snow Drift Height", min: 20, max: 120, step: 4 },
+    { key: "snowDriftOpacity", label: "Snow Drift Opacity", min: 0.05, max: 1.0, step: 0.05 },
+    { key: "snowAccumulationSpeed", label: "Snow Accumulation Speed", min: 0.2, max: 3.0, step: 0.1 },
+    { key: "snowCharsToClear", label: "Characters to Clear Snow", min: 30, max: 180, step: 5 },
     { key: "garlandHeight", label: "Garland Height", min: 32, max: 120, step: 4 },
     { key: "garlandOpacity", label: "Garland Opacity", min: 0.1, max: 1.0, step: 0.05 },
     { key: "characterWidth", label: "Character Width", min: 80, max: 450, step: 5 },
@@ -1303,6 +1760,7 @@
       { key: "themeEnabled", label: "Enable Christmas Theme" },
       { key: "fixGrayBleed", label: "Auto-fix Gray Background Bleeds" },
       { key: "snowEnabled", label: "Enable Snowfall" },
+      { key: "snowAccumulation", label: "Accumulate Snow Drifts at Bottom of Chat" },
       { key: "garlandEnabled", label: "Green Pine Garland at Top of Chat" },
       { key: "characterEnabled", label: "Enable Corner Character (Marin)" },
       { key: "characterFlipX", label: "Flip Character Horizontally" }
@@ -2024,6 +2482,7 @@
     canvas.style.display = cfg.snowEnabled ? "block" : "none";
     syncCharacter(cfg);
     mountChatGarland(cfg);
+    updateChatBounds();
     enhanceSettingsSliders();
     if (cfg.themeEnabled) {
       fixModalBackdrops();
@@ -2110,11 +2569,13 @@
   var onResize = function () {
     resize();
     mountChatGarland(getCfg());
+    updateChatBounds();
   };
 
   window.addEventListener("resize", onResize, { passive: true });
   window.addEventListener("mousemove", onMouseMove, { passive: true });
   document.addEventListener("mouseover", onSidebarHover, { passive: true });
+  document.addEventListener("keydown", onTypingMelt, { capture: true, passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
   if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
     reducedMotionQuery.addEventListener("change", onMotionChange);
@@ -2139,7 +2600,9 @@
     window.removeEventListener("resize", onResize);
     window.removeEventListener("mousemove", onMouseMove);
     document.removeEventListener("mouseover", onSidebarHover);
+    document.removeEventListener("keydown", onTypingMelt, { capture: true });
     document.removeEventListener("visibilitychange", onVisibilityChange);
+    puffParticles.length = 0;
     if (reducedMotionQuery && reducedMotionQuery.removeEventListener) {
       reducedMotionQuery.removeEventListener("change", onMotionChange);
     }
@@ -2167,7 +2630,7 @@
       plugin.onDispose(cleanup);
     }
     if (plugin.log && typeof plugin.log.info === "function") {
-      plugin.log.info("Christmas Suite v3.6.0 started");
+      plugin.log.info("Christmas Suite v3.7.0 started");
     }
   }
 

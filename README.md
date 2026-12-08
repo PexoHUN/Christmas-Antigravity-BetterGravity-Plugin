@@ -5,7 +5,7 @@
 **An all-in-one festive Christmas theme, interactive snowfall, chat-only pine garland, and customizable corner character plugin for Google Antigravity — powered by BetterGravity.**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-3.6.1-e03146?style=for-the-badge&logo=sparkles&logoColor=white" alt="Version 3.6.1" />
+  <img src="https://img.shields.io/badge/Version-3.7.0-e03146?style=for-the-badge&logo=sparkles&logoColor=white" alt="Version 3.7.0" />
   <img src="https://img.shields.io/badge/Antigravity-2.0%2B-21070d?style=for-the-badge&labelColor=47101e" alt="Antigravity 2.0+" />
   <img src="https://img.shields.io/badge/BetterGravity-3.0%2B-2e6b50?style=for-the-badge&labelColor=13261e" alt="BetterGravity 3.0+" />
   <img src="https://img.shields.io/badge/Themes-13%20Presets-d97938?style=for-the-badge&labelColor=271810" alt="13 Presets" />
@@ -63,6 +63,7 @@
 | :--- | :--- |
 | 🎨 **13 Hand-Crafted Christmas Themes** | Switch live between 7 festive reds, cozy evergreens, gingerbread, winter blues, aurora, and black & gold — plus custom `#hex` accent colors and a **Color Tint Strength** slider. |
 | ❄️ **Interactive Mouse-Wind Snowfall** | Smooth 60 FPS feathered canvas snowfall that gently drifts with your mouse movement. Tune intensity, wind sensitivity, opacity, and flake size in real time. |
+| ⛄ **Accumulating Snow Drifts (Type to Clear)** | Falling snow gradually piles up into soft, pillowy mounds along the bottom of the chat pane. Each character you type puffs away snow particles and melts the drifts down (~125 characters to clear). |
 | 🌿 **Chat-Only Green Pine Garland** | A hanging pine garland mounted exclusively at the top of the active chat pane (stays pinned even when the sidebar is collapsed). |
 | 🎅 **Customizable Corner Character** | Displays a transparent festive corner character (`character.png`) with live controls for corner position, width, height, X/Y offset, opacity, and horizontal flip. |
 | 🎚️ **Live Sliders & One-Click Reset** | Automatically enhances BetterGravity's plugin settings panel with real-time range sliders and a **↺ Reset to Defaults** button. |
@@ -77,8 +78,8 @@ All **13 presets** are selectable directly from **Settings → BetterGravity →
 
 | Preset | Style |
 | :--- | :--- |
-| **Crimson Snow** *(Default)* | Rich Christmas crimson with snowy white highlights |
-| **Rudolph Blaze** | Vibrant, high-energy scarlet red with warm gold links |
+| **Crimson Snow** | Rich Christmas crimson with snowy white highlights |
+| **Rudolph Blaze** *(Default)* | Vibrant, high-energy scarlet red with warm gold links |
 | **Santa Velvet** | Deep classic Santa red with soft golden accents |
 | **Ruby Ornament** | Jewel-toned ruby red paired with ornament gold |
 | **Cherry Sleigh** | Bright cherry red with cool icy-white contrast |
@@ -132,7 +133,7 @@ git clone <YOUR_REPO_URL> xmas-wind-snow
 Open **Settings → BetterGravity → Plugins → Christmas Suite** (click the gear icon ⚙️) to customize everything live without reloading:
 
 - **Theme:** Enable/disable theme, choose from 13 presets, set a custom `#hex` accent color, adjust tint strength (`0–1.0`), toggle auto gray-bleed fix.
-- **Snowfall:** Enable/disable snow, adjust intensity, mouse wind sensitivity, opacity, and snowflake size.
+- **Snowfall & Drifts:** Enable/disable snow, adjust intensity, mouse wind sensitivity, opacity, flake size, bottom-of-chat snow drift accumulation, max drift height, accumulation speed, and characters-to-clear.
 - **Chat Garland:** Enable/disable garland, choose local filename or image URL (`garland.png`), adjust height and opacity.
 - **Corner Character:** Enable/disable character, choose local filename or URL (`character.png`), pick any of the 4 corners, adjust width/height/X-Y offset/opacity, or flip horizontally.
 - **Reset:** Click **↺ Reset to Defaults** at the bottom of the plugin settings to restore all recommended defaults instantly.
