@@ -1027,13 +1027,29 @@
   var dpr = 1;
 
   var resize = function () {
-    width = window.innerWidth || 1280;
-    height = window.innerHeight || 720;
+    var newW = window.innerWidth || 0;
+    var newH = window.innerHeight || 0;
+    if (newW < 50 || newH < 50) return;
+
+    var oldW = width;
+    var oldH = height;
+    width = newW;
+    height = newH;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Proportionally rescale existing flakes so snow never clumps on the left or leaves empty gaps after resize
+    if (oldW >= 50 && oldH >= 50 && (oldW !== width || oldH !== height) && Array.isArray(flakes)) {
+      var sx = width / oldW;
+      var sy = height / oldH;
+      for (var i = 0; i < flakes.length; i++) {
+        flakes[i].x = clamp(flakes[i].x * sx, 0, width);
+        flakes[i].y = clamp(flakes[i].y * sy, 0, height);
+      }
     }
   };
 
@@ -1349,7 +1365,7 @@
     var now = Date.now();
 
     boundsFrameCounter++;
-    if (boundsFrameCounter % 12 === 0) {
+    if (boundsFrameCounter % 4 === 0) {
       updateChatBounds();
       if (!chatBounds) return;
     }
@@ -1534,6 +1550,16 @@
       return;
     }
 
+    var curW = window.innerWidth || 0;
+    var curH = window.innerHeight || 0;
+    var curDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (curW >= 50 && curH >= 50 && (curW !== width || curH !== height || curDpr !== dpr)) {
+      resize();
+      updateChatBounds();
+    } else if (!chatBounds) {
+      updateChatBounds();
+    }
+
     var nowMs = Date.now();
     var dtSec = clamp((nowMs - lastTickTime) / 1000, 0.005, 0.12);
     lastTickTime = nowMs;
@@ -1563,8 +1589,13 @@
           f.x += Math.sin(f.phase) * f.swayAmp + windX * f.depth;
           f.y += f.baseVy * speedScale + windY * f.depth;
 
-          if (f.x < -16) f.x = width + 16;
-          else if (f.x > width + 16) f.x = -16;
+          if (f.x < -48 || f.x > width + 48) {
+            f.x = Math.random() * width;
+          } else if (f.x < -16) {
+            f.x = width + 16;
+          } else if (f.x > width + 16) {
+            f.x = -16;
+          }
 
           if (canDeposit && f.x >= chatBounds.left && f.x <= chatBounds.right) {
             var bIdx = Math.floor(((f.x - chatBounds.left) / chatBounds.width) * (DRIFT_BINS - 1));
@@ -2544,13 +2575,49 @@
 
   var onVisibilityChange = function () {
     if (document.hidden) {
+      lastX = null;
+      lastY = null;
+      targetWindX = 0;
+      targetWindY = 0;
+      windX = 0;
+      windY = 0;
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
     } else {
+      lastTickTime = Date.now();
+      lastX = null;
+      lastY = null;
+      resize();
+      updateChatBounds();
+      mountChatGarland(getCfg());
       startLoop();
     }
+  };
+
+  var onWindowBlur = function () {
+    lastX = null;
+    lastY = null;
+    targetWindX = 0;
+    targetWindY = 0;
+    windX = 0;
+    windY = 0;
+  };
+
+  var onWindowFocus = function () {
+    lastTickTime = Date.now();
+    lastX = null;
+    lastY = null;
+    resize();
+    updateChatBounds();
+    window.requestAnimationFrame(function () {
+      if (stopped) return;
+      resize();
+      updateChatBounds();
+      mountChatGarland(getCfg());
+    });
+    startLoop();
   };
 
   var onMotionChange = function () {
@@ -2570,9 +2637,17 @@
     resize();
     mountChatGarland(getCfg());
     updateChatBounds();
+    window.requestAnimationFrame(function () {
+      if (stopped) return;
+      resize();
+      updateChatBounds();
+      mountChatGarland(getCfg());
+    });
   };
 
   window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("blur", onWindowBlur, { passive: true });
+  window.addEventListener("focus", onWindowFocus, { passive: true });
   window.addEventListener("mousemove", onMouseMove, { passive: true });
   document.addEventListener("mouseover", onSidebarHover, { passive: true });
   document.addEventListener("keydown", onTypingMelt, { capture: true, passive: true });
@@ -2598,6 +2673,8 @@
       observer = null;
     }
     window.removeEventListener("resize", onResize);
+    window.removeEventListener("blur", onWindowBlur);
+    window.removeEventListener("focus", onWindowFocus);
     window.removeEventListener("mousemove", onMouseMove);
     document.removeEventListener("mouseover", onSidebarHover);
     document.removeEventListener("keydown", onTypingMelt, { capture: true });
